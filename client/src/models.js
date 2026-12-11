@@ -16,6 +16,14 @@ export class Materia {
   }
 }
 
+// Texto legible de cada estado (fichas, lectores de pantalla).
+export const TEXTO_ESTADO = {
+  bloqueada: "Bloqueada",
+  habilitada: "Podés cursarla",
+  cursada: "Cursada · final pendiente",
+  aprobada: "Aprobada",
+};
+
 // Todas las Materia construidas al arrancar la app (ver construirMaterias en main.js).
 export const materiasObjetos = [];
 
@@ -55,6 +63,15 @@ export const Alumno = {
       }
     }
     return posibles;
+  },
+
+  // Estado visible de una materia; misma prioridad que usa el tablero para pintar las fichas.
+  // `pPosibles` permite reusar un materiasPosibles ya calculado al recorrer todo el plan.
+  estadoDe(pMateria, pPosibles = this.materiasPosibles) {
+    if (this.materiasAprobadas.includes(pMateria)) return "aprobada";
+    if (pPosibles.includes(pMateria)) return "habilitada";
+    if (this.materiasCursadas.includes(pMateria)) return "cursada";
+    return "bloqueada";
   },
 
   eliminarMateriaCursada(pMateria) {

@@ -2,41 +2,55 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a2540">
     <link rel="icon" type="image/x-icon" href="/images/utnLogo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@700;900&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/src/styles/stylesHome.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SimUTN — Correlativas UTN</title>
 </head>
 <body>
-    <main class="hoja">
-        <header class="portada">
-            <p class="eyebrow">
-                <img class="eyebrow-icono" src="/images/sysacadUtn.png" alt="" width="16" height="16">
-                Módulo de SySACAD · Plan de estudios
-            </p>
-            <h1 class="titulo">SimUTN</h1>
-            <p class="subtitulo">Clic para avanzar el estado de una materia. Clic derecho para retroceder. Tecla <kbd>R</kbd> reinicia la simulación.</p>
-            <p class="alumno-info" id="alumnoInfo"></p>
-            <p class="legajo-mensaje" id="estadoMensaje"></p>
-        </header>
-        <div class="wrapper" id="wrapper">
-        </div>
-    </main>
+    <header class="portada">
+        <p class="eyebrow">
+            <img class="eyebrow-icono" src="/images/sysacadUtn.png" alt="" width="16" height="16">
+            Módulo de SySACAD · Plan de estudios
+        </p>
+        <h1 class="titulo">SimUTN</h1>
+        <p class="subtitulo solo-puntero">Clic para avanzar el estado de una materia. Clic derecho para retroceder. Tecla <kbd>R</kbd> reinicia la simulación.</p>
+        <p class="subtitulo solo-tactil">Tocá una materia para avanzar su estado. Mantenela presionada para ver qué materias habilitaría; tocá un espacio vacío para ocultarlas.</p>
+        <p class="alumno-info" id="alumnoInfo"></p>
+        <p class="legajo-mensaje" id="estadoMensaje"></p>
+    </header>
+
     <aside class="helper">
-        <p class="helper-rotulo">Referencias</p>
-        <div class="leyenda-item bloqueada">Materia Bloqueada</div>
-        <div class="leyenda-item cursada">Aprobó Cursada</div>
-        <div class="leyenda-item aprobada">Aprobó Final</div>
-        <div class="leyenda-item habilitada">Puede Cursar</div>
+        <div class="helper-leyenda">
+            <p class="helper-rotulo">Referencias</p>
+            <div class="leyenda">
+                <div class="leyenda-item bloqueada">Bloqueada</div>
+                <div class="leyenda-item habilitada">Puede cursar</div>
+                <div class="leyenda-item cursada">Cursada</div>
+                <div class="leyenda-item aprobada">Aprobada</div>
+            </div>
+        </div>
         <div class="helper-progreso">
             <p class="helper-rotulo">Materias aprobadas</p>
-            <div class="contador" id="contador"></div>
-            <div class="barra"><div class="barra-relleno" id="barraRelleno"></div></div>
+            <div class="progreso-fila">
+                <div class="contador" id="contador"></div>
+                <div class="barra"><div class="barra-relleno" id="barraRelleno"></div></div>
+            </div>
+            <button type="button" class="boton-reiniciar" id="botonReiniciar">Reiniciar simulación</button>
         </div>
     </aside>
+
+    <main class="hoja">
+        <nav class="saltos" id="saltos" aria-label="Ir al año"></nav>
+        <div class="wrapper" id="wrapper"></div>
+    </main>
+
+    <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
     <script type="module" src="/src/main.js"></script>
 </body>
 </html>
