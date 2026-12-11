@@ -40,12 +40,18 @@ html{
     background: var(--azul-900);
 }
 
+/* Escritorio: portada y tablero a la izquierda, cajetín fijo a la derecha.
+   En mobile (ver "Responsive") se apilan: portada → cajetín → tablero. */
 body{
     margin: 0;
     min-height: 100vh;
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "portada helper"
+        "hoja    helper";
+    grid-template-rows: auto 1fr;
+    align-items: start;
     font-family: var(--fuente-cuerpo);
     color: var(--linea-ciano);
     background-color: var(--azul-900);
@@ -70,16 +76,26 @@ kbd{
 /* ===================== Encabezado / portada ===================== */
 
 .hoja{
-    flex: 1;
+    grid-area: hoja;
     min-width: 0;
-    padding: 32px clamp(16px, 4vw, 48px) 48px;
+    padding: 0 clamp(16px, 4vw, 48px) 48px;
 }
 
 .portada{
+    grid-area: portada;
+    min-width: 0;
+    margin: 32px clamp(16px, 4vw, 48px) 28px;
     max-width: 62ch;
-    margin-bottom: 28px;
     border-bottom: 1px dashed var(--azul-600);
     padding-bottom: 20px;
+}
+
+/* Instrucciones según el tipo de puntero (mismo criterio que main.js). */
+.solo-tactil{ display: none; }
+
+@media (pointer: coarse){
+    .solo-puntero{ display: none; }
+    .solo-tactil{ display: block; }
 }
 
 .eyebrow{
@@ -155,6 +171,7 @@ kbd{
 
 .anio{
     position: relative;
+    scroll-margin-top: 72px;
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -214,6 +231,10 @@ kbd{
     align-items: center;
     text-align: left;
     user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
     border-radius: 3px;
     clip-path: polygon(0 0, calc(100% - var(--radio-corte)) 0, 100% var(--radio-corte), 100% 100%, 0 100%);
     transition: transform 150ms ease, box-shadow 150ms ease;
@@ -277,12 +298,14 @@ kbd{
     opacity: 0.55;
 }
 
-.habilitada:hover{
-    transform: translateY(-2px);
-}
+@media (hover: hover){
+    .habilitada:hover{
+        transform: translateY(-2px);
+    }
 
-.materia.habilitada:hover{
-    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.28));
+    .materia.habilitada:hover{
+        filter: drop-shadow(0 5px 10px rgba(0,0,0,0.28));
+    }
 }
 
 /* -- cursada: cursada, con el final pendiente -- */
@@ -305,12 +328,14 @@ kbd{
     color: #7a7147;
 }
 
-.cursada:hover{
-    transform: translateY(-2px);
-}
+@media (hover: hover){
+    .cursada:hover{
+        transform: translateY(-2px);
+    }
 
-.materia.cursada:hover{
-    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.22));
+    .materia.cursada:hover{
+        filter: drop-shadow(0 5px 10px rgba(0,0,0,0.22));
+    }
 }
 
 /* -- aprobada: sello de goma, la firma de la pieza -- */
@@ -375,7 +400,8 @@ kbd{
 /* ===================== Panel lateral / cajetín ===================== */
 
 .helper{
-    flex: 0 0 auto;
+    grid-area: helper;
+    align-self: start;
     width: 236px;
     margin: 32px 24px 32px 0;
     padding: 18px 16px;
@@ -442,6 +468,32 @@ kbd{
     margin-top: 16px;
 }
 
+.boton-reiniciar{
+    width: 100%;
+    min-height: 40px;
+    margin-top: 14px;
+    font-family: var(--fuente-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--linea-ciano);
+    background: transparent;
+    border: 1px dashed var(--azul-600);
+    border-radius: 3px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.boton-reiniciar:hover{
+    border-color: var(--linea-ciano);
+    color: var(--papel-alto);
+}
+
+.boton-reiniciar:focus-visible{
+    outline: 2px solid var(--resalte);
+    outline-offset: 2px;
+}
+
 .contador{
     font-family: var(--fuente-mono);
     font-size: 1.3rem;
@@ -465,25 +517,283 @@ kbd{
     transition: width 260ms ease;
 }
 
+
+/* ===================== Navegación por años (solo mobile) ===================== */
+
+.saltos{
+    display: none;
+}
+
+.salto{
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    font-family: var(--fuente-mono);
+    font-size: 0.82rem;
+    color: var(--linea-ciano);
+    background: var(--azul-800);
+    border: 1px solid var(--azul-600);
+    border-radius: 999px;
+    align-items: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    scroll-snap-align: start;
+}
+
+.salto-rotulo{
+    font-weight: 600;
+    color: var(--papel-alto);
+}
+
+.salto-cuenta{
+    font-size: 0.72rem;
+    opacity: 0.75;
+}
+
+.salto[aria-current="true"]{
+    background: var(--azul-600);
+    border-color: var(--linea-ciano);
+}
+
+.salto.completo{
+    border-color: var(--tinta-violeta-alto);
+}
+
+.salto.completo .salto-cuenta::after{
+    content: " ✓";
+    color: var(--papel-alto);
+}
+
+.salto:focus-visible{
+    outline: 2px solid var(--resalte);
+    outline-offset: 2px;
+}
+
+/* ===================== Materias que habilitaría (pulsación larga) =====================
+   Mismo truco que .podriaCursar: outline con offset negativo por el clip-path. */
+
+.wrapper[data-resaltando] .materia:not([data-resalte]){
+    opacity: 0.28;
+}
+
+.materia[data-resalte]{
+    opacity: 1;
+}
+
+.materia[data-resalte="origen"]{
+    outline: 3px solid var(--papel-alto);
+    outline-offset: -3px;
+}
+
+/* Mismo rojo punteado que el hover de escritorio (.podriaCursar), más grueso para el dedo. */
+.materia[data-resalte="habilita"]{
+    outline: 3px dashed var(--resalte);
+    outline-offset: -3px;
+}
+
+/* ===================== Aviso (toast) ===================== */
+
+.aviso{
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 8px 8px 8px 16px;
+    font-size: 0.9rem;
+    color: var(--azul-950);
+    background: var(--papel-alto);
+    border-radius: 4px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transform: translate(-50%, 16px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 200ms ease, opacity 200ms ease;
+}
+
+.aviso.visible{
+    transform: translate(-50%, 0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.aviso-texto{
+    min-width: 0;
+    padding: 6px 0;
+}
+
+.aviso-deshacer{
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 0 12px;
+    font-family: var(--fuente-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tinta-violeta);
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.aviso-deshacer:focus-visible{
+    outline: 2px solid var(--tinta-violeta);
+}
+
+@media (prefers-reduced-motion: reduce){
+    .aviso{ transition: none; }
+}
+
 /* ===================== Responsive ===================== */
 
 @media (max-width: 760px){
     body{
-        flex-direction: column;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "portada"
+            "helper"
+            "hoja";
+        grid-template-rows: auto;
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
     }
 
+    .portada{
+        margin: calc(20px + env(safe-area-inset-top)) 16px 14px;
+        padding-bottom: 14px;
+    }
+
+    .titulo{
+        font-size: 2.4rem;
+    }
+
+    /* Cajetín compacto: leyenda en 2×2 y progreso en una sola fila. */
     .helper{
         position: static;
         width: auto;
-        margin: 0 16px 24px;
+        margin: 0 16px 8px;
+        padding: 12px;
+    }
+
+    .helper-rotulo{
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+    }
+
+    .leyenda{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+
+    .leyenda-item{
+        margin: 0;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        font-size: 0.8rem;
+    }
+
+    .helper-progreso{
+        margin-top: 12px;
+    }
+
+    .progreso-fila{
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .contador{
+        flex: 0 0 auto;
+        font-size: 1.1rem;
+    }
+
+    .barra{
+        flex: 1 1 auto;
+        margin-top: 0;
+    }
+
+    .boton-reiniciar{
+        min-height: 44px;
+        margin-top: 12px;
     }
 
     .hoja{
-        order: 2;
-        padding: 24px 16px 40px;
+        padding: 0 16px calc(48px + env(safe-area-inset-bottom));
+    }
+
+    /* Chips por año, fijos arriba mientras se recorre el plan. */
+    .saltos{
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        gap: 8px;
+        margin: 0 -16px 12px;
+        padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        background: rgba(10, 37, 64, 0.92);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--azul-700);
+    }
+
+    .saltos::-webkit-scrollbar{
+        display: none;
+    }
+
+    /* En mobile se lee de arriba hacia abajo: 1er año primero. */
+    .wrapper{
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .anio{
+        gap: 8px;
     }
 
     .materia{
-        width: calc(50% - 5px);
+        width: calc(50% - 4px);
+        min-height: 76px;
+        padding: 18px 10px 22px;
+        font-size: 0.88rem;
+    }
+
+    .materia:active{
+        transform: scale(0.97);
+    }
+
+    /* Más aire abajo para que el sello no tape nombres largos de dos líneas. */
+    .materia.aprobada{
+        padding-bottom: 34px;
+        align-items: flex-start;
+    }
+
+    .materia.aprobada::after{
+        bottom: 6px;
+        font-size: 0.6rem;
+    }
+
+    .eyebrow{
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+    }
+}
+
+@media (max-width: 340px){
+    .materia{
+        width: 100%;
     }
 }
